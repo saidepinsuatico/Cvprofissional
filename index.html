@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CVProfissional - Gerador de Currículos Inteligente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .step-active { @apply bg-emerald-600 text-white; }
+        .step-inactive { @apply bg-gray-200 text-gray-600; }
+        .input-field { @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all; }
+        .section-card { @apply bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+        .error-border { @apply border-red-500; }
+        .highlight-keyword { background-color: #fef3c7; }
+
+        /* ===== TEMPLATE MODERNO ===== */
+        .cv-template-moderno {
+            font-family: 'Inter', sans-serif;
+            background: white;
+            max-width: 210mm;
+            margin: 0 auto;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.2);
+        }
+        .cv-template-moderno .cv-header {
+            background: linear-gradient(135deg, #0f3b3f 0%, #1a5a63 100%);
+            color: white;
+            padding: 2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cv-template-moderno .cv-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+        .cv-template-moderno .cv-header .title {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+            margin-top: 0.5rem;
+        }
+        .cv-template-moderno .cv-header .contact-info {
+            text-align: right;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+        .cv-template-moderno .cv-body {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 0;
+            background: white;
+        }
+        .cv-template-moderno .left-column {
+            background: #f8fafc;
+            padding: 2rem 1.5rem;
+            border-right: 1px solid #e2e8f0;
+        }
+        .cv-template-moderno .right-column {
+            padding: 2rem 2rem;
+        }
+        .cv-template-moderno .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #0f3b3f;
+            border-bottom: 2px solid #0f3b3f;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.2rem;
+        }
+        .cv-template-moderno .left-column .section-title {
+            color: #1a5a63;
+            border-bottom-color: #1a5a63;
+        }
+        .cv-template-moderno .skill-item {
+            margin-bottom: 0.8rem;
+        }
+        .cv-template-moderno .skill-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1e293b;
+        }
+        .cv-template-moderno .skill-level {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin-top: 4px;
+        }
+        .cv-template-moderno .skill-level-bar {
+            height: 6px;
+            background: #0f3b3f;
+            border-radius: 3px;
+        }
+        .cv-template-moderno .experience-item, .education-item {
+            margin-bottom: 1.5rem;
+        }
+        .cv-template-moderno .exp-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #0f3b3f;
+        }
+        .cv-template-moderno .exp-company {
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: 0.25rem;
+        }
+        .cv-template-moderno .exp-date {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+        .cv-template-moderno .exp-description {
+            font-size: 0.9rem;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        .cv-template-moderno .language-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        .cv-template-moderno .language-name {
+            font-weight: 500;
+        }
+        .cv-template-moderno .language-level {
+            color: #475569;
+        }
+        .cv-template-moderno .objective-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #334155;
+            font-style: italic;
+            padding: 1rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ===== TEMPLATE CLÁSSICO ===== */
+        .cv-template-classico {
+            font-family: 'Times New Roman', serif;
+            background: white;
+            max-width: 210mm;
+            margin: 0 auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .cv-template-classico .cv-header {
+            padding: 1.5rem 2rem 0.5rem 2rem;
+            border-bottom: 2px solid #2c3e50;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            background: white;
+            color: #2c3e50;
+        }
+        .cv-template-classico .cv-header .left h1 {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 0.2rem;
+        }
+        .cv-template-classico .cv-header .left .title {
+            font-size: 1.1rem;
+            color: #34495e;
+        }
+        .cv-template-classico .cv-header .right {
+            text-align: right;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .cv-template-classico .cv-header .right div {
+            margin-bottom: 0.2rem;
+        }
+        .cv-template-classico .cv-body {
+            display: block;
+            padding: 1.5rem 2rem;
+        }
+        .cv-template-classico .section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #2c3e50;
+            border-bottom: 1px solid #2c3e50;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.2rem;
+        }
+        .cv-template-classico .objective-text {
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-left: 4px solid #2c3e50;
+        }
+        .cv-template-classico .experience-item,
+        .cv-template-classico .education-item,
+        .cv-template-classico .reference-item {
+            margin-bottom: 1.2rem;
+        }
+        .cv-template-classico .exp-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .cv-template-classico .exp-company {
+            font-weight: 500;
+            color: #34495e;
+        }
+        .cv-template-classico .exp-date {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+        }
+        .cv-template-classico .skill-item {
+            display: inline-block;
+            background: #ecf0f1;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            margin: 0.2rem;
+            font-size: 0.9rem;
+        }
+        .cv-template-classico .language-item,
+        .cv-template-classico .cert-item {
+            margin-bottom: 0.3rem;
+        }
+
+        /* Modal de pagamento */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 0.75rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Modal de Pagamento -->
+    <div id="paymentModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-bold">Pagamento</h3>
+                <button onclick="app.payment.closeModal()" class="text-gray-500 hover:text-gray-700">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Passo 1: Instruções -->
+            <div id="paymentStep1" class="space-y-4">
+                <p class="text-gray-600">Para desbloquear o download do seu CV, efectue o pagamento de <strong class="text-emerald-600">250,00 MT</strong> para uma das contas abaixo (titular: <strong>Saide Pinsuático Aly</strong>).</p>
+                
+                <div class="bg-emerald-50 p-4 rounded-lg border border-emerald-200">
+                    <h4 class="font-semibold text-emerald-800 mb-2">📱 eMola (Movitel)</h4>
+                    <p class="text-lg font-mono">+258 86 459 2018</p>
+                </div>
+
+                <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                    <h4 class="font-semibold text-green-800 mb-2">📱 M-Pesa (Vodacom)</h4>
+                    <p class="text-lg font-mono">+258 84 947 7680</p>
+                </div>
+
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <h4 class="font-semibold text-blue-800 mb-2">🏦 BIM (Banco)</h4>
+                    <p class="text-lg font-mono">986030221</p>
+                </div>
+
+                <p class="text-sm text-gray-500">Após o pagamento, volte aqui e clique no botão abaixo para inserir o código de confirmação.</p>
+
+                <button onclick="app.payment.initiatePayment()" class="w-full bg-emerald-600 text-white py-3 rounded-lg hover:bg-emerald-700 transition-colors">
+                    Já efectuei o pagamento
+                </button>
+            </div>
+
+            <!-- Passo 2: Inserir código de confirmação -->
+            <div id="paymentStep2" class="hidden space-y-4">
+                <p class="text-gray-600">Insira o código de confirmação que recebeu (ex: PP260224.1545.T51832).</p>
+                <input type="text" id="confirmationCode" class="input-field" placeholder="Cole aqui o código da transação" maxlength="100">
+                <p id="paymentError" class="text-red-500 text-sm hidden"></p>
+                <button onclick="app.payment.submitCode()" class="w-full bg-emerald-600 text-white py-3 rounded-lg hover:bg-emerald-700 transition-colors">
+                    Enviar para confirmação
+                </button>
+            </div>
+
+            <!-- Passo 3: Aguardar confirmação -->
+            <div id="paymentStep3" class="hidden text-center py-6">
+                <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-emerald-100 mb-4">
+                    <i data-lucide="clock" class="h-8 w-8 text-emerald-600"></i>
+                </div>
+                <h4 class="text-xl font-bold text-gray-900 mb-2">Código recebido!</h4>
+                <p class="text-gray-500 mb-4"> O seu código foi registado. A confirmação será feita pelo administrador em breve. Assim que for aprovado, poderá gerar o PDF.</p>
+                <button onclick="app.payment.closeModal()" class="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de sucesso (finalização) -->
+    <div id="successModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-emerald-100 mb-4">
+                    <i data-lucide="check" class="h-6 w-6 text-emerald-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Dados salvos com sucesso!</h3>
+                <p class="text-sm text-gray-500 mb-6">O seu CV está pronto para ser descarregado.</p>
+                <div class="flex gap-3 justify-center">
+                    <button onclick="app.export.exportToPDF(event, true)" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
+                        <i data-lucide="download" class="inline w-4 h-4 mr-1"></i> Descarregar PDF
+                    </button>
+                    <button onclick="app.ui.closeModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-emerald-700 text-white shadow-lg sticky top-0 z-50 no-print">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i data-lucide="file-text" class="w-8 h-8"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">CVProfissional</h1>
+                        <p class="text-emerald-200 text-sm">Optimizado para o Mercado de Trabalho</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="app.demo.loadDemoData()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-sm transition-colors">
+                        <i data-lucide="refresh-cw" class="inline w-4 h-4 mr-1"></i> Dados Demostração
+                    </button>
+                    <!-- Botão Limpar Tudo -->
+                    <button onclick="app.reset.resetAllData()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 rounded-lg text-sm transition-colors">
+                        <i data-lucide="trash-2" class="inline w-4 h-4 mr-1"></i> Limpar Tudo
+                    </button>
+                    <button onclick="app.export.exportToPDF(event)" id="exportBtn" class="px-4 py-2 bg-white text-emerald-700 font-semibold rounded-lg hover:bg-emerald-50 transition-colors">
+                        <i data-lucide="download" class="inline w-4 h-4 mr-1"></i> Baixar PDF Profissional
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-8 flex flex-col lg:flex-row gap-6">
+        <!-- Sidebar Navigation (7 etapas) -->
+        <nav class="lg:w-64 flex-shrink-0 no-print">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sticky top-24">
+                <h3 class="font-semibold text-gray-700 mb-4 px-2">Etapas</h3>
+                <ul class="space-y-2">
+                    <li><button onclick="app.navigation.showStep(1)" class="step-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-all step-active" data-step="1"><i data-lucide="user" class="w-5 h-5"></i><span class="font-medium">Dados Pessoais</span></button></li>
+                    <li><button onclick="app.navigation.showStep(2)" class="step-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-all step-inactive" data-step="2"><i data-lucide="graduation-cap" class="w-5 h-5"></i><span class="font-medium">Formação</span></button></li>
+                    <li><button onclick="app.navigation.showStep(3)" class="step-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-all step-inactive" data-step="3"><i data-lucide="briefcase" class="w-5 h-5"></i><span class="font-medium">Experiência</span></button></li>
+                    <li><button onclick="app.navigation.showStep(4)" class="step-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-all step-inactive" data-step="4"><i data-lucide="languages" class="w-5 h-5"></i><span class="font-medium">Idiomas & Skills</span></button></li>
+                    <li><button onclick="app.navigation.showStep(5)" class="step-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-all step-inactive" data-step="5"><i data-lucide="users" class="w-5 h-5"></i><span class="font-medium">Referências</span></button></li>
+                    <li><button onclick="app.navigation.showStep(6)" class="step-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-all step-inactive" data-step="6"><i data-lucide="target" class="w-5 h-5"></i><span class="font-medium">Análise de Vaga</span></button></li>
+                    <li><button onclick="app.navigation.showStep(7)" class="step-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-all step-inactive" data-step="7"><i data-lucide="file-output" class="w-5 h-5"></i><span class="font-medium">Documentos</span></button></li>
+                </ul>
+                <div class="mt-6 px-2">
+                    <div class="flex justify-between text-sm text-gray-600 mb-2"><span>Perfil completo</span><span id="progress-percent">0%</span></div>
+                    <div class="w-full bg-gray-200 rounded-full h-2"><div id="progress-bar" class="bg-emerald-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-4xl">
+            <!-- Step 1: Dados Pessoais -->
+            <div id="step-1" class="step-content">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center"><i data-lucide="user" class="w-6 h-6 mr-2 text-emerald-600"></i>Dados Pessoais</h2>
+                <div class="section-card">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-2">Nome Completo *</label><input type="text" id="fullName" class="input-field" placeholder="Ex: Ana Maria dos Santos" oninput="app.payment.invalidate()"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-2">Data de Nascimento</label><input type="date" id="birthDate" class="input-field" oninput="app.payment.invalidate()"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-2">Nacionalidade</label><select id="nationality" class="input-field" onchange="app.payment.invalidate()"><option value="Moçambicana" selected>Moçambicana</option><option value="Portuguesa">Portuguesa</option><option value="Brasileira">Brasileira</option><option value="Outra">Outra</option></select></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-2">Província *</label><select id="province" class="input-field" onchange="app.payment.invalidate()"><option value="">Selecione...</option><option value="Maputo">Maputo (Cidade)</option><option value="Maputo Província">Maputo Província</option><option value="Gaza">Gaza</option><option value="Inhambane">Inhambane</option><option value="Sofala">Sofala</option><option value="Manica">Manica</option><option value="Tete">Tete</option><option value="Zambezia">Zambezia</option><option value="Nampula">Nampula</option><option value="Cabo Delgado">Cabo Delgado</option><option value="Niassa">Niassa</option></select></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-2">Distrito/Cidade</label><input type="text" id="district" class="input-field" placeholder="Ex: Matola, Beira, Nampula" oninput="app.payment.invalidate()"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-2">Contacto Telefónico *</label><input type="tel" id="phone" class="input-field" placeholder="Ex: +258 84 123 4567" oninput="app.payment.invalidate()"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-2">Email *</label><input type="email" id="email" class="input-field" placeholder="exemplo@email.co.mz" oninput="app.payment.invalidate()"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-2">LinkedIn</label><input type="url" id="linkedin" class="input-field" placeholder="https://linkedin.com/in/..." oninput="app.payment.invalidate()"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-2">Carta de Condução</label><select id="driverLicense" class="input-field" onchange="app.payment.invalidate()"><option value="Não">Não possui</option><option value="A">Categoria A</option><option value="B">Categoria B</option><option value="C">Categoria C</option><option value="D">Categoria D</option><option value="E">Categoria E</option></select></div>
+                    </div>
+                    <div class="mt-4"><label class="block text-sm font-medium text-gray-700 mb-2">Objectivo Profissional / Resumo</label><textarea id="objective" rows="3" class="input-field" placeholder="Breve descrição do seu objetivo de carreira..." oninput="app.payment.invalidate()"></textarea><p class="text-sm text-gray-500 mt-1">Dica: Foque em resultados e áreas de interesse específicas para Moçambique.</p></div>
+                </div>
+                <div class="section-card bg-emerald-50 border-emerald-200"><h3 class="font-semibold text-emerald-800 mb-2 flex items-center"><i data-lucide="lightbulb" class="w-5 h-5 mr-2"></i>Dica para o Mercado Moçambicano</h3><p class="text-sm text-emerald-700">Em Moçambique, é valorizada a menção da província de origem e disponibilidade para realocação. Se tem experiência em ONGs ou projectos de desenvolvimento, destaque-as aqui.</p></div>
+            </div>
+
+            <!-- Step 2: Formação Académica -->
+            <div id="step-2" class="step-content hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center"><i data-lucide="graduation-cap" class="w-6 h-6 mr-2 text-emerald-600"></i>Formação Académica</h2>
+                <div id="education-container"></div>
+                <button onclick="app.dynamic.addEducationEntry()" class="w-full py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-emerald-500 hover:text-emerald-600 transition-colors mb-6 flex items-center justify-center"><i data-lucide="plus" class="w-5 h-5 mr-2"></i>Adicionar Formação</button>
+                <div class="section-card"><h3 class="font-semibold text-gray-800 mb-4">Certificados e Cursos Complementares</h3><div id="certifications-container"></div><button onclick="app.dynamic.addCertificationEntry()" class="text-emerald-600 hover:text-emerald-700 text-sm font-medium mt-2">+ Adicionar outro certificado</button></div>
+            </div>
+
+            <!-- Step 3: Experiência Profissional -->
+            <div id="step-3" class="step-content hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center"><i data-lucide="briefcase" class="w-6 h-6 mr-2 text-emerald-600"></i>Experiência Profissional</h2>
+                <div id="experience-container"></div>
+                <button onclick="app.dynamic.addExperienceEntry()" class="w-full py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-emerald-500 hover:text-emerald-600 transition-colors mb-6 flex items-center justify-center"><i data-lucide="plus" class="w-5 h-5 mr-2"></i>Adicionar Experiência</button>
+                <div class="section-card bg-blue-50 border-blue-200"><h3 class="font-semibold text-blue-800 mb-2">Optimização Inteligente </h3><p class="text-sm text-blue-700 mb-3">Clique no botão "Melhorar " em cada experiência para obter uma versão profissional, quantificada e alinhada com a vaga.</p><div id="experience-suggestions" class="space-y-2"><p class="text-sm text-gray-600">Use os botões nas experiências acima.</p></div></div>
+            </div>
+
+            <!-- Step 4: Idiomas e Habilidades -->
+            <div id="step-4" class="step-content hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center"><i data-lucide="languages" class="w-6 h-6 mr-2 text-emerald-600"></i>Línguas e Competências</h2>
+                <div class="section-card"><h3 class="font-semibold text-gray-800 mb-4 flex items-center"><i data-lucide="globe" class="w-5 h-5 mr-2"></i>Idiomas</h3><div id="languages-container" class="space-y-3"></div><button onclick="app.dynamic.addLanguageEntry()" class="mt-3 text-emerald-600 hover:text-emerald-700 text-sm font-medium flex items-center"><i data-lucide="plus" class="w-4 h-4 mr-1"></i>Adicionar Linguas</button></div>
+                <div class="section-card"><h3 class="font-semibold text-gray-800 mb-4 flex items-center"><i data-lucide="tool" class="w-5 h-5 mr-2"></i>Habilidades Técnicas</h3><div class="mb-4"><label class="block text-sm font-medium text-gray-700 mb-2">Adicione suas Habilidades (separadas por vírgula)</label><textarea id="skills" class="input-field" rows="3" placeholder="Ex: Excel Avançado, SAGE, Gestão de Projetos..." oninput="app.payment.invalidate()"></textarea></div><div class="bg-gray-50 p-4 rounded-lg"><p class="text-sm font-medium text-gray-700 mb-2">Habilidades em alta no mercado moçambicano:</p><div class="flex flex-wrap gap-2"><span class="cursor-pointer bg-white border border-gray-300 px-3 py-1 rounded-full text-sm hover:border-emerald-500 hover:text-emerald-600 transition-colors" onclick="app.helpers.addSkill('Análise Financeira')">Análise Financeira</span><span class="cursor-pointer bg-white border border-gray-300 px-3 py-1 rounded-full text-sm hover:border-emerald-500 hover:text-emerald-600 transition-colors" onclick="app.helpers.addSkill('SAGE')">SAGE</span><span class="cursor-pointer bg-white border border-gray-300 px-3 py-1 rounded-full text-sm hover:border-emerald-500 hover:text-emerald-600 transition-colors" onclick="app.helpers.addSkill('Gestão de IVA')">Gestão de IVA</span><span class="cursor-pointer bg-white border border-gray-300 px-3 py-1 rounded-full text-sm hover:border-emerald-500 hover:text-emerald-600 transition-colors" onclick="app.helpers.addSkill('Folha de Pagamento')">Folha de Pagamento</span><span class="cursor-pointer bg-white border border-gray-300 px-3 py-1 rounded-full text-sm hover:border-emerald-500 hover:text-emerald-600 transition-colors" onclick="app.helpers.addSkill('Gestão de Projetos')">Gestão de Projectos</span><span class="cursor-pointer bg-white border border-gray-300 px-3 py-1 rounded-full text-sm hover:border-emerald-500 hover:text-emerald-600 transition-colors" onclick="app.helpers.addSkill('Monitoria e Avaliação')">Monitoria e Avaliação</span><span class="cursor-pointer bg-white border border-gray-300 px-3 py-1 rounded-full text-sm hover:border-emerald-500 hover:text-emerald-600 transition-colors" onclick="app.helpers.addSkill('Microsoft Office')">Microsoft Office</span><span class="cursor-pointer bg-white border border-gray-300 px-3 py-1 rounded-full text-sm hover:border-emerald-500 hover:text-emerald-600 transition-colors" onclick="app.helpers.addSkill('Comunicação em Português')">Comunicação em Português</span></div></div></div>
+                <div id="market-insights" class="mt-4"></div>
+            </div>
+
+            <!-- Step 5: Referências -->
+            <div id="step-5" class="step-content hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center"><i data-lucide="users" class="w-6 h-6 mr-2 text-emerald-600"></i>Referências Profissionais</h2>
+                <p class="text-sm text-gray-600 mb-4">Adicione referências que possam ser contactadas para recomendar o seu trabalho. (Opcional)</p>
+                <div id="references-container"></div>
+                <button onclick="app.dynamic.addReferenceEntry()" class="w-full py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-emerald-500 hover:text-emerald-600 transition-colors mb-6 flex items-center justify-center">
+                    <i data-lucide="plus" class="w-5 h-5 mr-2"></i> Adicionar Referência
+                </button>
+            </div>
+
+            <!-- Step 6: Análise de Vaga -->
+            <div id="step-6" class="step-content hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center"><i data-lucide="target" class="w-6 h-6 mr-2 text-emerald-600"></i>Análise de Compatibilidade</h2>
+                <div class="section-card border-2 border-emerald-200"><h3 class="font-semibold text-gray-800 mb-4">Cole a descrição da vaga aqui</h3><textarea id="jobDescription" rows="6" class="input-field" placeholder="Cole o texto completo da vaga de emprego..."></textarea><button onclick="app.analysis.analyzeJobMatch(event)" class="mt-4 w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition-colors flex items-center justify-center"><i data-lucide="scan" class="w-5 h-5 mr-2"></i>Analisar Compatibilidade</button></div>
+                <div id="analysis-results" class="hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"><div class="bg-emerald-50 border border-emerald-200 rounded-lg p-4 text-center"><p class="text-sm text-gray-600 mb-1">Compatibilidade Geral</p><p id="match-percentage" class="text-4xl font-bold text-emerald-600">0%</p></div><div class="bg-blue-50 border border-blue-200 rounded-lg p-4"><p class="text-sm text-gray-600 mb-2">Palavras-chave encontradas:</p><div id="keywords-found" class="flex flex-wrap gap-2"></div></div></div>
+                    <div class="section-card bg-yellow-50 border-yellow-200"><h4 class="font-semibold text-yellow-800 mb-3">Pontos a Melhorar</h4><ul id="improvement-suggestions" class="space-y-2 text-sm text-yellow-700"></ul></div>
+                    <div class="section-card"><h4 class="font-semibold text-gray-800 mb-3">Sugestões para CV e Carta</h4><div id="cv-suggestions" class="space-y-3 text-sm text-gray-700 bg-gray-50 p-4 rounded-lg"></div></div>
+                    <div class="section-card bg-purple-50 border-purple-200"><h4 class="font-semibold text-purple-800 mb-3">Cursos Recomendados</h4><div id="course-suggestions" class="space-y-2 text-sm"></div></div>
+                </div>
+            </div>
+
+            <!-- Step 7: Documentos Gerados -->
+            <div id="step-7" class="step-content hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center"><i data-lucide="file-output" class="w-6 h-6 mr-2 text-emerald-600"></i>Documentos Gerados</h2>
+                
+                <!-- Seletor de Templates -->
+                <div class="section-card no-print">
+                    <h3 class="font-semibold text-gray-800 mb-3">Escolha o modelo do CV:</h3>
+                    <div class="flex gap-3">
+                        <button onclick="app.templates.setTemplate('moderno')" id="template-moderno" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors">Moderno</button>
+                        <button onclick="app.templates.setTemplate('classico')" id="template-classico" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">Clássico</button>
+                    </div>
+                </div>
+
+                <!-- Drag-and-drop section reorder -->
+                <div class="section-card no-print"><h3 class="font-semibold text-gray-800 mb-3">Reordenar secções do CV (arraste):</h3><div id="sections-sortable" class="space-y-2"><div class="section-item flex items-center gap-2 bg-white p-3 rounded shadow cursor-move" data-section="objective"><i data-lucide="menu" class="w-5 h-5 text-gray-400"></i><span>Objectivo Profissional</span></div><div class="section-item flex items-center gap-2 bg-white p-3 rounded shadow cursor-move" data-section="experience"><i data-lucide="menu" class="w-5 h-5 text-gray-400"></i><span>Experiência Profissional</span></div><div class="section-item flex items-center gap-2 bg-white p-3 rounded shadow cursor-move" data-section="education"><i data-lucide="menu" class="w-5 h-5 text-gray-400"></i><span>Formação Académica</span></div><div class="section-item flex items-center gap-2 bg-white p-3 rounded shadow cursor-move" data-section="skills"><i data-lucide="menu" class="w-5 h-5 text-gray-400"></i><span>Competências</span></div><div class="section-item flex items-center gap-2 bg-white p-3 rounded shadow cursor-move" data-section="languages"><i data-lucide="menu" class="w-5 h-5 text-gray-400"></i><span>Línguas</span></div><div class="section-item flex items-center gap-2 bg-white p-3 rounded shadow cursor-move" data-section="certifications"><i data-lucide="menu" class="w-5 h-5 text-gray-400"></i><span>Certificações</span></div><div class="section-item flex items-center gap-2 bg-white p-3 rounded shadow cursor-move" data-section="references"><i data-lucide="menu" class="w-5 h-5 text-gray-400"></i><span>Referências</span></div><div class="section-item flex items-center gap-2 bg-white p-3 rounded shadow cursor-move" data-section="additional"><i data-lucide="menu" class="w-5 h-5 text-gray-400"></i><span>Informações Adicionais</span></div></div><button onclick="app.templates.applySectionOrder()" class="mt-4 bg-emerald-600 text-white px-4 py-2 rounded-lg">Aplicar ordem</button></div>
+
+                <div class="flex space-x-4 mb-6 no-print"><button onclick="app.ui.showDocument('cv')" id="btn-cv" class="flex-1 py-3 bg-emerald-600 text-white rounded-lg font-semibold">Currículo</button><button onclick="app.ui.showDocument('letter')" id="btn-letter" class="flex-1 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold"> Sugestão para Carta de Apresentação</button></div>
+
+                <!-- CV Preview -->
+                <div id="doc-cv" class="document-preview">
+                    <div id="cv-content" class="cv-template-moderno" style="min-height: 297mm;"></div>
+                </div>
+
+                <!-- Cover Letter Preview -->
+                <div id="doc-letter" class="document-preview hidden">
+                    <div id="letter-content" class="bg-white p-8 shadow-lg ats-friendly mx-auto" style="min-height: 297mm; font-family: 'Times New Roman', serif;">
+                        <div class="mb-8"><p id="letter-date" class="text-gray-600 mb-4"></p><p class="font-bold">À atenção do Recrutador,</p></div>
+                        <div class="space-y-4 text-justify leading-relaxed text-gray-800"><p id="letter-opening"></p><p id="letter-body1"></p><p id="letter-body2"></p><p id="letter-closing"></p></div>
+                        <div class="mt-8"><p>Com os melhores cumprimentos,</p><p id="letter-signature" class="mt-4 font-bold text-lg"></p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between mt-8 no-print">
+                <button onclick="app.navigation.previousStep()" id="btn-prev" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled><i data-lucide="arrow-left" class="inline w-4 h-4 mr-2"></i>Anterior</button>
+                <button onclick="app.navigation.nextStep()" id="btn-next" class="px-6 py-3 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition-colors flex items-center">Próximo <i data-lucide="arrow-right" class="inline w-4 h-4 ml-2"></i></button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ==================== App Module ====================
+        const app = {};
+
+        // ==================== State ====================
+        app.state = {
+            currentStep: 1,
+            totalSteps: 7,
+            profile: {
+                fullName: '', birthDate: '', nationality: 'Moçambicana', province: '', district: '', phone: '', email: '', linkedin: '', driverLicense: 'Não', objective: '', skills: '',
+                education: [], experience: [], languages: [], certifications: [], references: []
+            },
+            keywords: [],
+            sectionOrder: ['objective', 'experience', 'education', 'skills', 'languages', 'certifications', 'references', 'additional'],
+            selectedTemplate: 'moderno'
+        };
+
+        // ==================== Storage ====================
+        app.storage = {
+            saveToLocalStorage() { localStorage.setItem('cvMozambiquePro', JSON.stringify(app.state.profile)); },
+            loadFromLocalStorage() {
+                const saved = localStorage.getItem('cvMozambiquePro');
+                if (saved) { try { const data = JSON.parse(saved); app.state.profile = { ...app.state.profile, ...data }; app.ui.populateFields(); } catch (e) {} }
+            }
+        };
+
+        // ==================== Reset ====================
+        app.reset = {
+            resetAllData() {
+                // Limpa o estado do profile para os valores padrão
+                app.state.profile = {
+                    fullName: '', birthDate: '', nationality: 'Moçambicana', province: '', district: '', phone: '', email: '', linkedin: '', driverLicense: 'Não', objective: '', skills: '',
+                    education: [], experience: [], languages: [], certifications: [], references: []
+                };
+                // Remove do localStorage
+                localStorage.removeItem('cvMozambiquePro');
+                // Invalida pagamento
+                app.payment.invalidate();
+                // Recria os campos dinâmicos com entradas vazias
+                app.ui.populateFields();
+                // Atualiza progresso e preview
+                app.ui.updateProgress();
+                app.ui.updateCVPreview();
+                // Se estiver na step 7, regenera documentos
+                if (app.state.currentStep === 7) app.documents.generateDocuments();
+                alert('Todos os dados foram limpos. Pode começar a preencher o seu currículo.');
+            }
+        };
+
+        // ==================== Data Saving ====================
+        app.data = {
+            saveCurrentStepData() {
+                const step = app.state.currentStep;
+                switch(step) {
+                    case 1: this.saveStep1(); break;
+                    case 2: this.saveStep2(); break;
+                    case 3: this.saveStep3(); break;
+                    case 4: this.saveStep4(); break;
+                    case 5: this.saveStep5(); break;
+                    // step 6 and 7 have no profile data to save
+                }
+                app.storage.saveToLocalStorage();
+                app.ui.updateProgress();
+            },
+            saveStep1() {
+                app.state.profile.fullName = document.getElementById('fullName').value;
+                app.state.profile.birthDate = document.getElementById('birthDate').value;
+                app.state.profile.nationality = document.getElementById('nationality').value;
+                app.state.profile.province = document.getElementById('province').value;
+                app.state.profile.district = document.getElementById('district').value;
+                app.state.profile.phone = document.getElementById('phone').value;
+                app.state.profile.email = document.getElementById('email').value;
+                app.state.profile.linkedin = document.getElementById('linkedin').value;
+                app.state.profile.driverLicense = document.getElementById('driverLicense').value;
+                app.state.profile.objective = document.getElementById('objective').value;
+            },
+            saveStep2() {
+                // Education
+                const eduEntries = document.querySelectorAll('.edu-entry');
+                const education = [];
+                eduEntries.forEach(entry => {
+                    const level = entry.querySelector('.edu-level')?.value;
+                    const year = entry.querySelector('.edu-year')?.value;
+                    const institution = entry.querySelector('.edu-institution')?.value;
+                    const course = entry.querySelector('.edu-course')?.value;
+                    const average = entry.querySelector('.edu-average')?.value;
+                    if (level || year || institution || course) {
+                        education.push({ level, year, institution, course, average });
+                    }
+                });
+                app.state.profile.education = education;
+
+                // Certifications
+                const certEntries = document.querySelectorAll('.cert-entry');
+                const certifications = [];
+                certEntries.forEach(entry => {
+                    const name = entry.querySelector('.cert-name')?.value;
+                    const year = entry.querySelector('.cert-year')?.value;
+                    if (name || year) {
+                        certifications.push({ name, year });
+                    }
+                });
+                app.state.profile.certifications = certifications;
+            },
+            saveStep3() {
+                const expEntries = document.querySelectorAll('.exp-entry');
+                const experience = [];
+                expEntries.forEach(entry => {
+                    const company = entry.querySelector('.exp-company')?.value;
+                    const position = entry.querySelector('.exp-position')?.value;
+                    const startDate = entry.querySelector('.exp-start')?.value;
+                    const endDate = entry.querySelector('.exp-end')?.value;
+                    const description = entry.querySelector('.exp-description')?.value;
+                    if (company || position || startDate || endDate || description) {
+                        experience.push({ company, position, startDate, endDate, description });
+                    }
+                });
+                app.state.profile.experience = experience;
+            },
+            saveStep4() {
+                // Skills
+                app.state.profile.skills = document.getElementById('skills').value;
+
+                // Languages
+                const langEntries = document.querySelectorAll('.lang-entry');
+                const languages = [];
+                langEntries.forEach(entry => {
+                    const name = entry.querySelector('.lang-name')?.value;
+                    const level = entry.querySelector('.lang-level')?.value;
+                    if (name || level) {
+                        languages.push({ name, level });
+                    }
+                });
+                app.state.profile.languages = languages;
+            },
+            saveStep5() {
+                const refEntries = document.querySelectorAll('.ref-entry');
+                const references = [];
+                refEntries.forEach(entry => {
+                    const name = entry.querySelector('.ref-name')?.value;
+                    const position = entry.querySelector('.ref-position')?.value;
+                    const company = entry.querySelector('.ref-company')?.value;
+                    const contact = entry.querySelector('.ref-contact')?.value;
+                    if (name || position || company || contact) {
+                        references.push({ name, position, company, contact });
+                    }
+                });
+                app.state.profile.references = references;
+            }
+        };
+
+        // ==================== Pagamento ====================
+        app.payment = {
+            reference: null,
+            isPaid: false,
+
+            invalidate() {
+                this.isPaid = false;
+                sessionStorage.removeItem('cvPaid');
+                sessionStorage.removeItem('paymentReference');
+                console.log('Pagamento invalidado devido a alteração nos dados.');
+            },
+
+            async checkBeforeExport() {
+                if (this.isPaid && sessionStorage.getItem('cvPaid') === 'true') {
+                    return true;
+                }
+                const ref = this.reference || sessionStorage.getItem('paymentReference');
+                if (ref) {
+                    try {
+                        const res = await fetch(`http://localhost:3001/payment-status/${ref}`);
+                        const data = await res.json();
+                        if (data.success && data.status === 'confirmed') {
+                            this.isPaid = true;
+                            sessionStorage.setItem('cvPaid', 'true');
+                            return true;
+                        }
+                    } catch (e) {
+                        console.error('Erro ao verificar status', e);
+                    }
+                }
+                this.showModal();
+                return false;
+            },
+
+            showModal() {
+                document.getElementById('paymentModal').classList.add('active');
+                document.getElementById('paymentStep1').classList.remove('hidden');
+                document.getElementById('paymentStep2').classList.add('hidden');
+                document.getElementById('paymentStep3').classList.add('hidden');
+            },
+
+            closeModal() {
+                document.getElementById('paymentModal').classList.remove('active');
+            },
+
+            async initiatePayment() {
+                try {
+                    const response = await fetch('http://localhost:3001/initiate-payment', { method: 'POST' });
+                    const data = await response.json();
+                    if (data.success) {
+                        this.reference = data.reference;
+                        sessionStorage.setItem('paymentReference', this.reference);
+                        document.getElementById('paymentStep1').classList.add('hidden');
+                        document.getElementById('paymentStep2').classList.remove('hidden');
+                        document.getElementById('paymentError').classList.add('hidden');
+                    } else {
+                        alert('Erro ao iniciar pagamento.');
+                    }
+                } catch (error) {
+                    console.error('Erro:', error);
+                    alert('Erro de conexão com o servidor.');
+                }
+            },
+
+            async submitCode() {
+                const code = document.getElementById('confirmationCode').value.trim();
+                if (!code) {
+                    document.getElementById('paymentError').textContent = 'Por favor, insira o código de confirmação.';
+                    document.getElementById('paymentError').classList.remove('hidden');
+                    return;
+                }
+                try {
+                    const response = await fetch('http://localhost:3001/confirm-payment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ reference: this.reference, confirmationCode: code })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        document.getElementById('paymentStep2').classList.add('hidden');
+                        document.getElementById('paymentStep3').classList.remove('hidden');
+                    } else {
+                        document.getElementById('paymentError').textContent = data.error || 'Erro ao enviar código.';
+                        document.getElementById('paymentError').classList.remove('hidden');
+                    }
+                } catch (error) {
+                    console.error('Erro:', error);
+                    alert('Erro de conexão com o servidor.');
+                }
+            }
+        };
+
+        // ==================== Navigation ====================
+        app.navigation = {
+            showStep(step) {
+                if (step === app.state.currentStep) return;
+                // Save current step data before leaving
+                app.data.saveCurrentStepData();
+
+                document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
+                document.querySelectorAll('.step-btn').forEach(el => { el.classList.remove('step-active'); el.classList.add('step-inactive'); });
+                document.getElementById(`step-${step}`).classList.remove('hidden');
+                document.querySelector(`[data-step="${step}"]`).classList.remove('step-inactive');
+                document.querySelector(`[data-step="${step}"]`).classList.add('step-active');
+                app.state.currentStep = step;
+                this.updateNavButtons();
+                app.ui.populateFields(); // Load saved data into the form
+                if (step === 7) app.documents.generateDocuments();
+                if (step === 4) app.market.loadInsights();
+            },
+            nextStep() {
+                if (app.state.currentStep < app.state.totalSteps) {
+                    if (app.validation.validateCurrentStep()) {
+                        this.showStep(app.state.currentStep + 1);
+                    }
+                } else {
+                    app.data.saveCurrentStepData(); // final save before finishing
+                    app.ui.showModal();
+                }
+            },
+            previousStep() {
+                if (app.state.currentStep > 1) {
+                    this.showStep(app.state.currentStep - 1);
+                }
+            },
+            updateNavButtons() {
+                document.getElementById('btn-prev').disabled = app.state.currentStep === 1;
+                const nextBtn = document.getElementById('btn-next');
+                if (app.state.currentStep === app.state.totalSteps) {
+                    nextBtn.innerHTML = 'Finalizar <i data-lucide="check" class="inline w-4 h-4 ml-2"></i>';
+                    nextBtn.onclick = () => app.navigation.nextStep();
+                } else {
+                    nextBtn.innerHTML = 'Próximo <i data-lucide="arrow-right" class="inline w-4 h-4 ml-2"></i>';
+                    nextBtn.onclick = () => app.navigation.nextStep();
+                }
+                lucide.createIcons();
+            }
+        };
+
+        // ==================== UI Modal (finalização) ====================
+        app.ui = {
+            showModal() {
+                document.getElementById('successModal').classList.remove('hidden');
+            },
+            closeModal() {
+                document.getElementById('successModal').classList.add('hidden');
+            },
+            showDocument(type) {
+                document.getElementById('doc-cv').classList.add('hidden');
+                document.getElementById('doc-letter').classList.add('hidden');
+                document.getElementById('btn-cv').classList.remove('bg-emerald-600', 'text-white');
+                document.getElementById('btn-cv').classList.add('bg-gray-200', 'text-gray-700');
+                document.getElementById('btn-letter').classList.remove('bg-emerald-600', 'text-white');
+                document.getElementById('btn-letter').classList.add('bg-gray-200', 'text-gray-700');
+                if (type === 'cv') {
+                    document.getElementById('doc-cv').classList.remove('hidden');
+                    document.getElementById('btn-cv').classList.remove('bg-gray-200', 'text-gray-700');
+                    document.getElementById('btn-cv').classList.add('bg-emerald-600', 'text-white');
+                } else {
+                    document.getElementById('doc-letter').classList.remove('hidden');
+                    document.getElementById('btn-letter').classList.remove('bg-gray-200', 'text-gray-700');
+                    document.getElementById('btn-letter').classList.add('bg-emerald-600', 'text-white');
+                }
+            },
+            updateProgress() {
+                let filled = 0; const total = 6;
+                if (app.state.profile.fullName) filled++;
+                if (app.state.profile.phone) filled++;
+                if (app.state.profile.email) filled++;
+                if (app.state.profile.province) filled++;
+                if (app.state.profile.education.length > 0 && app.state.profile.education[0]?.course) filled++;
+                if (app.state.profile.experience.length > 0 && app.state.profile.experience[0]?.position) filled++;
+                const percent = Math.min(100, Math.round((filled / total) * 100));
+                document.getElementById('progress-percent').textContent = percent + '%';
+                document.getElementById('progress-bar').style.width = percent + '%';
+            },
+
+            populateFields() {
+                document.getElementById('fullName').value = app.state.profile.fullName;
+                document.getElementById('phone').value = app.state.profile.phone;
+                document.getElementById('email').value = app.state.profile.email;
+                document.getElementById('objective').value = app.state.profile.objective;
+                document.getElementById('province').value = app.state.profile.province;
+                document.getElementById('skills').value = app.state.profile.skills;
+                document.getElementById('birthDate').value = app.state.profile.birthDate;
+                document.getElementById('nationality').value = app.state.profile.nationality;
+                document.getElementById('district').value = app.state.profile.district;
+                document.getElementById('linkedin').value = app.state.profile.linkedin;
+                document.getElementById('driverLicense').value = app.state.profile.driverLicense;
+
+                document.getElementById('education-container').innerHTML = '';
+                if (app.state.profile.education.length > 0) app.state.profile.education.forEach(edu => app.dynamic.addEducationEntry(edu));
+                else app.dynamic.addEducationEntry();
+
+                document.getElementById('experience-container').innerHTML = '';
+                if (app.state.profile.experience.length > 0) app.state.profile.experience.forEach(exp => app.dynamic.addExperienceEntry(exp));
+                else app.dynamic.addExperienceEntry();
+
+                document.getElementById('languages-container').innerHTML = '';
+                if (app.state.profile.languages.length > 0) app.state.profile.languages.forEach(lang => app.dynamic.addLanguageEntry(lang));
+                else app.dynamic.addLanguageEntry();
+
+                document.getElementById('certifications-container').innerHTML = '';
+                if (app.state.profile.certifications.length > 0) app.state.profile.certifications.forEach(cert => app.dynamic.addCertificationEntry(cert));
+                else app.dynamic.addCertificationEntry();
+
+                document.getElementById('references-container').innerHTML = '';
+                if (app.state.profile.references.length > 0) app.state.profile.references.forEach(ref => app.dynamic.addReferenceEntry(ref));
+                else app.dynamic.addReferenceEntry();
+            },
+
+            updateCVPreview() {
+                const container = document.getElementById('cv-content');
+                if (!container) return;
+
+                container.className = '';
+                container.classList.add('cv-template-' + app.state.selectedTemplate);
+
+                let html = '';
+
+                if (app.state.selectedTemplate === 'moderno') {
+                    html = `
+                        <div class="cv-header">
+                            <div>
+                                <h1>${app.state.profile.fullName || 'Nome do Candidato'}</h1>
+                                <div class="title">${app.state.profile.objective ? app.state.profile.objective.substring(0, 60) + '...' : 'Profissional em busca de novos desafios'}</div>
+                            </div>
+                            <div class="contact-info">
+                                <div><i data-lucide="phone" class="inline w-4 h-4 mr-1"></i> ${app.state.profile.phone || ''}</div>
+                                <div><i data-lucide="mail" class="inline w-4 h-4 mr-1"></i> ${app.state.profile.email || ''}</div>
+                                <div><i data-lucide="map-pin" class="inline w-4 h-4 mr-1"></i> ${app.state.profile.province || ''}${app.state.profile.district ? ', ' + app.state.profile.district : ''}</div>
+                                ${app.state.profile.linkedin ? `<div><i data-lucide="linkedin" class="inline w-4 h-4 mr-1"></i> LinkedIn</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="cv-body">
+                            <div class="left-column">
+                    `;
+
+                    html += `<div class="section-title">Competências</div>`;
+                    if (app.state.profile.skills) {
+                        const skills = app.state.profile.skills.split(',').map(s => s.trim());
+                        skills.forEach(skill => {
+                            if (skill) {
+                                html += `<div class="skill-item"><div class="skill-name">${app.helpers.highlightKeywords(skill)}</div><div class="skill-level"><div class="skill-level-bar" style="width: ${Math.floor(Math.random() * 40 + 60)}%"></div></div></div>`;
+                            }
+                        });
+                    } else {
+                        html += `<p class="text-sm text-gray-500">Nenhuma competência adicionada.</p>`;
+                    }
+
+                    html += `<div class="section-title mt-6">Idiomas</div>`;
+                    if (app.state.profile.languages.length > 0) {
+                        app.state.profile.languages.forEach(lang => {
+                            if (lang.name) {
+                                html += `<div class="language-item"><span class="language-name">${lang.name}</span><span class="language-level">${lang.level}</span></div>`;
+                            }
+                        });
+                    } else {
+                        html += `<p class="text-sm text-gray-500">Nenhum idioma adicionado.</p>`;
+                    }
+
+                    if (app.state.profile.certifications.length > 0) {
+                        html += `<div class="section-title mt-6">Certificações</div>`;
+                        app.state.profile.certifications.forEach(cert => {
+                            if (cert.name) {
+                                html += `<div class="mb-2 text-sm">• ${cert.name} (${cert.year})</div>`;
+                            }
+                        });
+                    }
+
+                    if (app.state.profile.references && app.state.profile.references.some(ref => ref.name)) {
+                        html += `<div class="section-title mt-6">Referências</div>`;
+                        app.state.profile.references.forEach(ref => {
+                            if (ref.name) {
+                                html += `<div class="reference-item">`;
+                                html += `<div class="font-semibold">${ref.name}</div>`;
+                                if (ref.position || ref.company) {
+                                    html += `<div class="text-sm text-gray-600">${ref.position} ${ref.company ? ' - ' + ref.company : ''}</div>`;
+                                }
+                                if (ref.contact) {
+                                    html += `<div class="text-sm text-gray-500">${ref.contact}</div>`;
+                                }
+                                html += `</div>`;
+                            }
+                        });
+                    }
+
+                    if (app.state.profile.driverLicense && app.state.profile.driverLicense !== 'Não') {
+                        html += `<div class="section-title mt-6">Informações Adicionais</div>`;
+                        html += `<div class="text-sm">• Carta de Condução: Categoria ${app.state.profile.driverLicense}</div>`;
+                    }
+
+                    html += `</div><div class="right-column">`;
+
+                    if (app.state.profile.objective) {
+                        html += `<div class="objective-text">${app.helpers.highlightKeywords(app.state.profile.objective)}</div>`;
+                    }
+
+                    if (app.state.profile.experience.length > 0) {
+                        html += `<div class="section-title">Experiência Profissional</div>`;
+                        app.state.profile.experience.forEach(exp => {
+                            if (exp.position || exp.company) {
+                                html += `
+                                    <div class="experience-item">
+                                        <div class="exp-title">${exp.position}</div>
+                                        <div class="exp-company">${exp.company}</div>
+                                        <div class="exp-date">${exp.startDate} - ${exp.endDate || 'Actual'}</div>
+                                        <div class="exp-description">${app.helpers.highlightKeywords(exp.description)}</div>
+                                    </div>
+                                `;
+                            }
+                        });
+                    }
+
+                    if (app.state.profile.education.length > 0) {
+                        html += `<div class="section-title mt-6">Formação Académica</div>`;
+                        app.state.profile.education.forEach(edu => {
+                            if (edu.course || edu.institution) {
+                                html += `
+                                    <div class="education-item">
+                                        <div class="exp-title">${edu.course}</div>
+                                        <div class="exp-company">${edu.institution}</div>
+                                        <div class="exp-date">${edu.level} | Conclusão: ${edu.year} ${edu.average ? '| Média: ' + edu.average : ''}</div>
+                                    </div>
+                                `;
+                            }
+                        });
+                    }
+
+                    html += `</div></div>`;
+
+                } else {
+                    // Template clássico
+                    html = `
+                        <div class="cv-header">
+                            <div class="left">
+                                <h1>${app.state.profile.fullName || 'Nome do Candidato'}</h1>
+                                <div class="title">${app.state.profile.objective ? app.state.profile.objective.substring(0, 60) + '...' : 'Profissional em busca de novos desafios'}</div>
+                            </div>
+                            <div class="right">
+                                ${app.state.profile.phone ? `<div><i data-lucide="phone" class="inline w-4 h-4 mr-1"></i> ${app.state.profile.phone}</div>` : ''}
+                                ${app.state.profile.email ? `<div><i data-lucide="mail" class="inline w-4 h-4 mr-1"></i> ${app.state.profile.email}</div>` : ''}
+                                ${app.state.profile.province ? `<div><i data-lucide="map-pin" class="inline w-4 h-4 mr-1"></i> ${app.state.profile.province}${app.state.profile.district ? ', ' + app.state.profile.district : ''}</div>` : ''}
+                                ${app.state.profile.linkedin ? `<div><i data-lucide="linkedin" class="inline w-4 h-4 mr-1"></i> LinkedIn</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="cv-body">
+                    `;
+
+                    if (app.state.profile.objective) {
+                        html += `<div class="objective-text">${app.helpers.highlightKeywords(app.state.profile.objective)}</div>`;
+                    }
+
+                    if (app.state.profile.experience.length > 0) {
+                        html += `<div class="section-title">Experiência Profissional</div>`;
+                        app.state.profile.experience.forEach(exp => {
+                            if (exp.position || exp.company) {
+                                html += `
+                                    <div class="experience-item">
+                                        <div class="exp-title">${exp.position}</div>
+                                        <div class="exp-company">${exp.company}</div>
+                                        <div class="exp-date">${exp.startDate} - ${exp.endDate || 'Actual'}</div>
+                                        <div class="exp-description">${app.helpers.highlightKeywords(exp.description)}</div>
+                                    </div>
+                                `;
+                            }
+                        });
+                    }
+
+                    if (app.state.profile.education.length > 0) {
+                        html += `<div class="section-title">Formação Académica</div>`;
+                        app.state.profile.education.forEach(edu => {
+                            if (edu.course || edu.institution) {
+                                html += `
+                                    <div class="education-item">
+                                        <div class="exp-title">${edu.course}</div>
+                                        <div class="exp-company">${edu.institution}</div>
+                                        <div class="exp-date">${edu.level} | Conclusão: ${edu.year} ${edu.average ? '| Média: ' + edu.average : ''}</div>
+                                    </div>
+                                `;
+                            }
+                        });
+                    }
+
+                    if (app.state.profile.skills) {
+                        html += `<div class="section-title">Competências</div>`;
+                        const skills = app.state.profile.skills.split(',').map(s => s.trim());
+                        skills.forEach(skill => {
+                            if (skill) {
+                                html += `<span class="skill-item">${app.helpers.highlightKeywords(skill)}</span> `;
+                            }
+                        });
+                    }
+
+                    if (app.state.profile.languages.length > 0) {
+                        html += `<div class="section-title">Idiomas</div>`;
+                        app.state.profile.languages.forEach(lang => {
+                            if (lang.name) {
+                                html += `<div class="language-item"><span class="language-name">${lang.name}:</span> <span class="language-level">${lang.level}</span></div>`;
+                            }
+                        });
+                    }
+
+                    if (app.state.profile.certifications.length > 0) {
+                        html += `<div class="section-title">Certificações</div>`;
+                        app.state.profile.certifications.forEach(cert => {
+                            if (cert.name) {
+                                html += `<div class="cert-item">• ${cert.name} (${cert.year})</div>`;
+                            }
+                        });
+                    }
+
+                    if (app.state.profile.references && app.state.profile.references.some(ref => ref.name)) {
+                        html += `<div class="section-title">Referências</div>`;
+                        app.state.profile.references.forEach(ref => {
+                            if (ref.name) {
+                                html += `<div class="reference-item">`;
+                                html += `<div><strong>${ref.name}</strong>`;
+                                if (ref.position || ref.company) {
+                                    html += `, ${ref.position} ${ref.company ? ' - ' + ref.company : ''}`;
+                                }
+                                if (ref.contact) {
+                                    html += `<br><span class="text-sm text-gray-600">${ref.contact}</span>`;
+                                }
+                                html += `</div>`;
+                            }
+                        });
+                    }
+
+                    if (app.state.profile.driverLicense && app.state.profile.driverLicense !== 'Não') {
+                        html += `<div class="section-title">Informações Adicionais</div>`;
+                        html += `<div>• Carta de Condução: Categoria ${app.state.profile.driverLicense}</div>`;
+                    }
+
+                    html += `</div>`;
+                }
+
+                container.innerHTML = html;
+                lucide.createIcons();
+            }
+        };
+
+        // ==================== Validation ====================
+        app.validation = {
+            validateCurrentStep() {
+                const step = app.state.currentStep;
+                let valid = true;
+                document.querySelectorAll('.error-border').forEach(el => el.classList.remove('error-border'));
+                if (step === 1) {
+                    const required = ['fullName', 'province', 'phone', 'email'];
+                    required.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (!el.value.trim()) { el.classList.add('error-border'); valid = false; }
+                    });
+                    if (!valid) alert('Por favor, preencha todos os campos obrigatórios (*).');
+                }
+                // For other steps, always return true (optional validation could be added)
+                return valid;
+            }
+        };
+
+        // ==================== Job Analysis ====================
+        app.analysis = {
+            async analyzeJobMatch(event) {
+                const jobText = document.getElementById('jobDescription').value;
+                if (!jobText) {
+                    alert('Por favor, insira a descrição da vaga primeiro.');
+                    return;
+                }
+
+                const btn = event.currentTarget;
+                const originalText = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<i data-lucide="loader" class="animate-spin inline w-4 h-4 mr-2"></i> Analisando...';
+                lucide.createIcons();
+
+                try {
+                    const response = await fetch('http://localhost:3001/advanced-analysis', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            profile: app.state.profile,
+                            jobDescription: jobText
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        displayAdvancedResults(data);
+                    } else {
+                        alert('Erro na análise. Tenta novamente.');
+                    }
+                } catch (error) {
+                    console.error('Erro:', error);
+                    alert('Erro de conexão com o servidor.');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                    lucide.createIcons();
+                }
+            }
+        };
+
+        function displayAdvancedResults(data) {
+            document.getElementById('analysis-results').classList.remove('hidden');
+            
+            const scoreEl = document.getElementById('match-percentage');
+            scoreEl.textContent = data.score + '%';
+            
+            const detailsHtml = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-blue-800 mb-2">Experiência</h4>
+                        <p class="text-2xl font-bold">${data.details.yearsOfExperience} anos</p>
+                        <p class="text-sm text-gray-600">Requisito: ${data.details.requiredYears} anos</p>
+                        <p class="text-xs mt-1">${data.details.experience.message}</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-green-800 mb-2">Skills</h4>
+                        <p class="text-sm"> ${data.details.skills.matched.length} correspondentes</p>
+                        <p class="text-sm"> ${data.details.skills.missing.length} em falta</p>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-purple-800 mb-2">Formação</h4>
+                        <p class="text-sm">${data.details.education.message}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('keywords-found').innerHTML = detailsHtml;
+            
+            const recsList = document.getElementById('improvement-suggestions');
+            recsList.innerHTML = '';
+            data.recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start gap-2';
+                li.innerHTML = `<i data-lucide="lightbulb" class="w-5 h-5 text-yellow-600 flex-shrink-0"></i> ${rec}`;
+                recsList.appendChild(li);
+            });
+            
+            document.getElementById('cv-suggestions').innerHTML = `
+                <p class="font-medium mb-2">📝 Sugestões para destacar:</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>Coloca as skills mais relevantes no topo da lista</li>
+                    <li>Na experiência, quantifica resultados com dados concretos</li>
+                    <li>Adapta o objetivo profissional para incluir ${data.details.skills.missing.slice(0, 2).join(' e ')}</li>
+                </ul>
+            `;
+            
+            lucide.createIcons();
+        }
+
+        // ==================== Grammar Check ====================
+        app.grammar = {
+            async checkField(textarea) {
+                const text = textarea.value;
+                if (!text.trim()) return;
+                
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                
+                const originalBorder = textarea.style.borderColor;
+                textarea.style.borderColor = '#fbbf24';
+                
+                try {
+                    const response = await fetch('http://localhost:3001/check-grammar', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.errors.length > 0) {
+                        this.showErrors(textarea, data.errors);
+                    } else {
+                        textarea.style.borderColor = '#10b981';
+                        setTimeout(() => {
+                            textarea.style.borderColor = originalBorder;
+                        }, 2000);
+                    }
+                } catch (error) {
+                    console.error('Erro:', error);
+                } finally {
+                    textarea.setSelectionRange(start, end);
+                }
+            },
+            
+            showErrors(textarea, errors) {
+                const tooltip = document.createElement('div');
+                tooltip.className = 'absolute bg-white shadow-lg rounded-lg p-3 text-sm z-50 border-l-4 border-red-500';
+                tooltip.style.maxWidth = '300px';
+                
+                let html = '<p class="font-semibold text-red-600 mb-2">Erros encontrados:</p><ul class="space-y-1">';
+                errors.slice(0, 3).forEach(err => {
+                    html += `<li class="text-gray-700">• ${err.message}`;
+                    if (err.replacements.length > 0) {
+                        html += ` <span class="text-emerald-600 font-medium">(sugestão: ${err.replacements[0]})</span>`;
+                    }
+                    html += '</li>';
+                });
+                if (errors.length > 3) {
+                    html += `<li class="text-gray-500">... e mais ${errors.length - 3} erros</li>`;
+                }
+                html += '</ul>';
+                
+                tooltip.innerHTML = html;
+                
+                const rect = textarea.getBoundingClientRect();
+                tooltip.style.position = 'fixed';
+                tooltip.style.top = rect.top + 'px';
+                tooltip.style.left = (rect.right + 10) + 'px';
+                
+                document.body.appendChild(tooltip);
+                
+                textarea.style.borderColor = '#ef4444';
+                textarea.style.borderWidth = '2px';
+                
+                setTimeout(() => {
+                    tooltip.remove();
+                    textarea.style.borderColor = '';
+                    textarea.style.borderWidth = '';
+                }, 5000);
+            }
+        };
+
+        // ==================== Market Insights ====================
+        app.market = {
+            async loadInsights() {
+                const container = document.getElementById('market-insights');
+                if (!container) return;
+                
+                container.innerHTML = '<p class="text-center py-4"><i data-lucide="loader" class="animate-spin inline w-6 h-6"></i> A carregar dados do mercado...</p>';
+                lucide.createIcons();
+                
+                try {
+                    const response = await fetch('http://localhost:3001/market-insights');
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.displayInsights(data.data);
+                    } else {
+                        container.innerHTML = '<p class="text-red-500">Erro ao carregar dados.</p>';
+                    }
+                } catch (error) {
+                    container.innerHTML = '<p class="text-red-500">Erro de conexão.</p>';
+                }
+            },
+            
+            displayInsights(data) {
+                const container = document.getElementById('market-insights');
+                
+                let html = `
+                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                        <h3 class="font-bold text-lg mb-3">Mercado em Moçambique</h3>
+                        <p class="text-sm text-gray-600 mb-4">Baseado em ${data.totalJobs} vagas recentes</p>
+                        
+                        <div class="mb-4">
+                            <h4 class="font-semibold text-emerald-700 mb-2">Top Skills em Demanda</h4>
+                            <div class="space-y-2">
+                `;
+                
+                data.topSkills.forEach((skill, index) => {
+                    html += `
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 text-sm font-medium">${index+1}.</span>
+                            <span class="flex-1">${skill.skill}</span>
+                            <span class="text-sm font-medium">${skill.percentage}%</span>
+                            <div class="w-20 h-2 bg-gray-200 rounded-full">
+                                <div class="h-2 bg-emerald-600 rounded-full" style="width: ${skill.percentage}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-blue-50 p-2 rounded">
+                                <span class="text-xs text-gray-600">Júnior</span>
+                                <p class="font-bold">${data.seniority.junior}</p>
+                            </div>
+                            <div class="bg-green-50 p-2 rounded">
+                                <span class="text-xs text-gray-600">Pleno</span>
+                                <p class="font-bold">${data.seniority.mid}</p>
+                            </div>
+                            <div class="bg-purple-50 p-2 rounded">
+                                <span class="text-xs text-gray-600">Sénior</span>
+                                <p class="font-bold">${data.seniority.senior}</p>
+                            </div>
+                        </div>
+                        
+                        <p class="text-xs text-gray-400 mt-3">Última atualização: ${new Date(data.lastUpdate).toLocaleDateString('pt-PT')}</p>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+                lucide.createIcons();
+            }
+        };
+
+        // ==================== Document Generation ====================
+        app.documents = {
+            generateDocuments() { 
+                app.ui.updateCVPreview(); 
+                this.generateCoverLetter(); 
+            },
+            
+            generateCoverLetter() {
+                const today = new Date().toLocaleDateString('pt-PT', { year: 'numeric', month: 'long', day: 'numeric' });
+                document.getElementById('letter-date').textContent = today;
+                
+                const name = app.state.profile.fullName || '[Seu Nome]';
+                const opening = `Venho por meio desta candidatar-me à oportunidade profissional divulgada, acredito que a minha formação e experiência podem contribuir significativamente para os objectivos da sua organização.`;
+                let body1 = `Sou ${app.state.profile.nationality || 'moçambicano'}, residente em ${app.state.profile.province || 'Moçambique'}, com formação em ${app.state.profile.education?.[0]?.course || 'área relevante'}. `;
+                if (app.state.profile.experience?.length > 0 && app.state.profile.experience[0].position) {
+                    body1 += `Ao longo da minha carreira, desenvolvi competências sólidas em ${app.state.profile.experience[0].position.toLowerCase()}, com destaque para ${app.state.profile.experience[0].description?.substring(0, 50) || 'resultados concretos'}...`;
+                }
+                const body2 = `O meu domínio de ${app.state.profile.languages?.map(l => l.name).join(', ') || 'Português'} e conhecimentos em ${app.state.profile.skills?.split(',').slice(0,3).join(', ') || 'áreas técnicas relevantes'} permitem-me adaptar-me rapidamente a novos desafios e contribuir de forma efectiva para a equipa.`;
+                const closing = `Estou entusiasmado com a possibilidade de integrar a sua equipa e colocar as minhas competências ao serviço da sua organização. Coloco-me à disposição para uma eventual entrevista onde poderei expor mais detalhadamente as minhas qualificações.`;
+
+                document.getElementById('letter-opening').textContent = opening;
+                document.getElementById('letter-body1').textContent = body1;
+                document.getElementById('letter-body2').textContent = body2;
+                document.getElementById('letter-closing').textContent = closing;
+                document.getElementById('letter-signature').textContent = app.state.profile.fullName || '[Seu Nome]';
+            }
+        };
+
+        // ==================== AI Suggestions (desativado) ====================
+        app.ai = {
+            async suggestImprovement(button) {
+                alert('Funcionalidade de IA indisponível no momento. Por favor, adicione créditos à API.');
+            }
+        };
+
+        // ==================== Dynamic Entry Management ====================
+        app.dynamic = {
+            addEducationEntry(data = null) {
+                const container = document.getElementById('education-container');
+                const div = document.createElement('div'); div.className = 'edu-entry section-card border-l-4 border-emerald-500';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="font-semibold text-gray-700">Formação</h4>
+                        <button onclick="this.closest('.edu-entry').remove(); app.data.saveCurrentStepData(); app.ui.updateProgress(); app.payment.invalidate();" class="text-red-500 hover:text-red-700">
+                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nível</label>
+                            <select class="input-field edu-level" onchange="app.payment.invalidate()">
+                                <option value="">Selecione...</option>
+                                <option value="Ensino Básico" ${data?.level === 'Ensino Básico' ? 'selected' : ''}>Ensino Básico</option>
+                                <option value="Ensino Médio" ${data?.level === 'Ensino Médio' ? 'selected' : ''}>Ensino Médio</option>
+                                <option value="Ensino Técnico" ${data?.level === 'Ensino Técnico' ? 'selected' : ''}>Ensino Técnico</option>
+                                <option value="Licenciatura" ${data?.level === 'Licenciatura' ? 'selected' : ''}>Licenciatura</option>
+                                <option value="Mestrado" ${data?.level === 'Mestrado' ? 'selected' : ''}>Mestrado</option>
+                                <option value="Doutoramento" ${data?.level === 'Doutoramento' ? 'selected' : ''}>Doutoramento</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Ano de Conclusão</label>
+                            <input type="text" class="input-field edu-year" placeholder="2023" value="${data?.year || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Instituição</label>
+                            <input type="text" class="input-field edu-institution" placeholder="Ex: Universidade Eduardo Mondlane" value="${data?.institution || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Curso/Área</label>
+                            <input type="text" class="input-field edu-course" placeholder="Ex: Administração Pública" value="${data?.course || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Média Final (opcional)</label>
+                            <input type="text" class="input-field edu-average" placeholder="14 valores" value="${data?.average || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div); lucide.createIcons();
+            },
+
+            addExperienceEntry(data = null) {
+                const container = document.getElementById('experience-container');
+                const div = document.createElement('div'); div.className = 'exp-entry section-card border-l-4 border-blue-500';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="font-semibold text-gray-700">Experiência Profissional</h4>
+                        <button onclick="this.closest('.exp-entry').remove(); app.data.saveCurrentStepData(); app.ui.updateProgress(); app.payment.invalidate();" class="text-red-500 hover:text-red-700">
+                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Empresa/Organização</label>
+                            <input type="text" class="input-field exp-company" placeholder="Nome da empresa" value="${data?.company || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Cargo</label>
+                            <input type="text" class="input-field exp-position" placeholder="Ex: Assistente Administrativo" value="${data?.position || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Data Início</label>
+                            <input type="text" class="input-field exp-start" placeholder="MM/AAAA" value="${data?.startDate || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Data Fim</label>
+                            <input type="text" class="input-field exp-end" placeholder="MM/AAAA ou 'Actual'" value="${data?.endDate || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Descrição das Funções (foque em resultados)</label>
+                        <textarea class="input-field exp-description" rows="3" placeholder="Descreva suas responsabilidades e conquistas quantificáveis..." oninput="app.payment.invalidate()">${data?.description || ''}</textarea>
+                        <p class="text-xs text-gray-500 mt-1">Exemplo forte: "Coordenei equipe de 5 pessoas, aumentando eficiência em 30%"</p>
+                    </div>
+                    <button onclick="app.ai.suggestImprovement(this)" class="mt-2 bg-purple-600 text-white px-3 py-1 rounded text-sm">Melhorar com IA (baseado na vaga)</button>
+                `;
+                container.appendChild(div); lucide.createIcons();
+            },
+
+            addLanguageEntry(data = null) {
+                const container = document.getElementById('languages-container');
+                const div = document.createElement('div'); div.className = 'lang-entry grid grid-cols-1 md:grid-cols-3 gap-3';
+                div.innerHTML = `
+                    <input type="text" class="input-field lang-name" placeholder="Idioma" value="${data?.name || ''}" oninput="app.payment.invalidate()">
+                    <select class="input-field lang-level" onchange="app.payment.invalidate()">
+                        <option value="Nativo" ${data?.level === 'Nativo' ? 'selected' : ''}>Nativo</option>
+                        <option value="Avançado" ${data?.level === 'Avançado' ? 'selected' : ''}>Avançado</option>
+                        <option value="Intermediário" ${data?.level === 'Intermediário' ? 'selected' : ''}>Intermediário</option>
+                        <option value="Básico" ${data?.level === 'Básico' ? 'selected' : ''}>Básico</option>
+                    </select>
+                    <div class="flex items-center">
+                        <button onclick="this.closest('.lang-entry').remove(); app.data.saveCurrentStepData(); app.payment.invalidate();" class="text-red-500 hover:text-red-700">
+                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div); lucide.createIcons();
+            },
+
+            addCertificationEntry(data = null) {
+                const container = document.getElementById('certifications-container');
+                const div = document.createElement('div'); div.className = 'cert-entry mb-3';
+                div.innerHTML = `
+                    <div class="flex gap-2">
+                        <input type="text" class="input-field flex-1 cert-name" placeholder="Nome do curso/certificado" value="${data?.name || ''}" oninput="app.payment.invalidate()">
+                        <input type="text" class="input-field w-32 cert-year" placeholder="Ano" value="${data?.year || ''}" oninput="app.payment.invalidate()">
+                        <button onclick="this.parentElement.parentElement.remove(); app.data.saveCurrentStepData(); app.payment.invalidate();" class="text-red-500 hover:text-red-700 px-2">
+                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div); lucide.createIcons();
+            },
+
+            addReferenceEntry(data = null) {
+                const container = document.getElementById('references-container');
+                const div = document.createElement('div'); div.className = 'ref-entry section-card border-l-4 border-purple-500';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="font-semibold text-gray-700">Referência</h4>
+                        <button onclick="this.closest('.ref-entry').remove(); app.data.saveCurrentStepData(); app.payment.invalidate();" class="text-red-500 hover:text-red-700">
+                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                            <input type="text" class="input-field ref-name" placeholder="Ex: Dr. Arnaldo de Abreu" value="${data?.name || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Cargo / Função</label>
+                            <input type="text" class="input-field ref-position" placeholder="Ex: Gestor de RH" value="${data?.position || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Empresa</label>
+                            <input type="text" class="input-field ref-company" placeholder="Ex: Moreless Services" value="${data?.company || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Contacto (email/telefone)</label>
+                            <input type="text" class="input-field ref-contact" placeholder="Ex: arnaldo@email.com ou +258 84 000 000" value="${data?.contact || ''}" oninput="app.payment.invalidate()">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div); lucide.createIcons();
+            }
+        };
+
+        // ==================== Helpers ====================
+        app.helpers = {
+            addSkill(skill) {
+                const textarea = document.getElementById('skills');
+                const current = textarea.value;
+                const skillsArray = current.split(',').map(s => s.trim()).filter(s => s);
+                if (!skillsArray.includes(skill)) { skillsArray.push(skill); textarea.value = skillsArray.join(', '); }
+                app.payment.invalidate();
+            },
+            highlightKeywords(text) {
+                if (!text || !app.state.keywords || app.state.keywords.length === 0) return text;
+                let highlighted = text;
+                app.state.keywords.forEach(kw => {
+                    const regex = new RegExp(`\\b${kw}\\b`, 'gi');
+                    highlighted = highlighted.replace(regex, match => `<span class="highlight-keyword">${match}</span>`);
+                });
+                return highlighted;
+            }
+        };
+
+        // ==================== Templates ====================
+        app.templates = {
+            setTemplate(templateName) {
+                app.state.selectedTemplate = templateName;
+                app.ui.updateCVPreview();
+
+                const btnModerno = document.getElementById('template-moderno');
+                const btnClassico = document.getElementById('template-classico');
+                if (templateName === 'moderno') {
+                    btnModerno.classList.add('bg-emerald-600', 'text-white');
+                    btnModerno.classList.remove('bg-gray-200', 'text-gray-700');
+                    btnClassico.classList.add('bg-gray-200', 'text-gray-700');
+                    btnClassico.classList.remove('bg-emerald-600', 'text-white');
+                } else {
+                    btnClassico.classList.add('bg-emerald-600', 'text-white');
+                    btnClassico.classList.remove('bg-gray-200', 'text-gray-700');
+                    btnModerno.classList.add('bg-gray-200', 'text-gray-700');
+                    btnModerno.classList.remove('bg-emerald-600', 'text-white');
+                }
+            },
+            applySectionOrder() { 
+                app.ui.updateCVPreview(); 
+                alert('Ordem das secções aplicada ao CV.'); 
+            }
+        };
+
+        // ==================== Export ====================
+        app.export = {
+            async exportToPDF(event, fromModal = false) {
+                const canExport = await app.payment.checkBeforeExport();
+                if (!canExport) return;
+
+                app.data.saveCurrentStepData();
+
+                const docCv = document.getElementById('doc-cv');
+                const docLetter = document.getElementById('doc-letter');
+                let elementToPrint = null;
+                let tipo = 'CV';
+
+                if (!docCv.classList.contains('hidden')) {
+                    elementToPrint = docCv.querySelector('#cv-content');
+                    tipo = 'CV';
+                } else if (!docLetter.classList.contains('hidden')) {
+                    elementToPrint = docLetter.querySelector('#letter-content');
+                    tipo = 'Carta';
+                } else {
+                    alert('Nenhum documento visível para exportar.');
+                    return;
+                }
+
+                if (!elementToPrint) {
+                    alert('Erro ao encontrar o conteúdo do documento.');
+                    return;
+                }
+
+                const btn = event ? event.currentTarget : null;
+                const originalText = btn ? btn.innerHTML : '';
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i data-lucide="loader" class="animate-spin inline w-4 h-4 mr-2"></i> Gerando PDF...';
+                    lucide.createIcons();
+                }
+
+                const clone = elementToPrint.cloneNode(true);
+                clone.style.width = '210mm';
+                clone.style.margin = '0 auto';
+                clone.style.padding = '5mm';
+                clone.style.boxSizing = 'border-box';
+                clone.style.backgroundColor = 'white';
+                clone.style.fontFamily = 'Inter, sans-serif';
+
+                const styles = document.querySelectorAll('style, link[rel="stylesheet"]');
+                let stylesHTML = '';
+                styles.forEach(style => {
+                    if (style.tagName === 'STYLE') {
+                        stylesHTML += style.outerHTML;
+                    } else if (style.tagName === 'LINK') {
+                        stylesHTML += style.outerHTML;
+                    }
+                });
+
+                const fullHTML = `
+                    <!DOCTYPE html>
+                    <html>
+                        <head>
+                            <meta charset="UTF-8">
+                            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+                            ${stylesHTML}
+                        </head>
+                        <body style="margin:0; padding:0; background:white;">
+                            ${clone.outerHTML}
+                        </body>
+                    </html>
+                `;
+
+                const paymentReference = app.payment.reference || sessionStorage.getItem('paymentReference');
+
+                fetch('http://localhost:3001/generate-pdf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        html: fullHTML,
+                        paymentReference: paymentReference
+                    })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        if (response.status === 402) {
+                            throw new Error('Pagamento não confirmado. Por favor, aguarde a confirmação do administrador.');
+                        }
+                        throw new Error('Erro na geração do PDF');
+                    }
+                    return response.blob();
+                })
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = tipo + (app.state.profile.fullName ? '_' + app.state.profile.fullName.replace(/\s+/g, '_') : '') + '.pdf';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = originalText;
+                        lucide.createIcons();
+                    }
+
+                    if (fromModal) {
+                        app.ui.closeModal();
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    alert('Ocorreu um erro ao gerar o PDF: ' + error.message);
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = originalText;
+                        lucide.createIcons();
+                    }
+                });
+            }
+        };
+
+        // ==================== Demo Data ====================
+        app.demo = {
+            loadDemoData() {
+                app.state.profile = {
+                    fullName: 'Carlos Manuel António', birthDate: '1995-06-15', nationality: 'Moçambicana', province: 'Maputo', district: 'Matola', phone: '+258 84 567 8901', email: 'carlos.antonio@email.co.mz', linkedin: 'https://linkedin.com/in/carlos-antonio', driverLicense: 'B',
+                    objective: 'Profissional de Gestão com 3 anos de experiência em ONGs internacionais, buscando oportunidades em projectos de desenvolvimento em Moçambique. Especializado em monitoria, avaliação e gestão financeira de projectos.',
+                    skills: 'Excel Avançado, SAGE, Gestão de Projetos, Monitoria e Avaliação, Relatórios Financeiros, Comunicação em Português e Inglês, Gestão de Equipas',
+                    education: [{ level: 'Licenciatura', institution: 'Universidade Eduardo Mondlane', course: 'Gestão de Empresas', year: '2019', average: '15' }],
+                    experience: [{ company: 'Save the Children Moçambique', position: 'Assistente de Monitoria e Avaliação', startDate: '01/2021', endDate: 'Actual', current: true, description: 'Coordenação de actividades de coleta de dados em 5 distritos de Gaza. Análise de dados quantitativos e qualitativos utilizando Excel e SPSS. Preparação de relatórios trimestrais para doadores internacionais.' }],
+                    languages: [{ name: 'Português', level: 'Nativo' }, { name: 'Inglês', level: 'Avançado' }],
+                    certifications: [{ name: 'Gestão de Projectos (PM4NGOs)', year: '2022' }],
+                    references: [{ name: 'Eng. Saide Pinsuatico Aly ', position: 'Gestor', company: 'Moreless Services', contact: '+258 84 832000' }]
+                };
+                app.ui.populateFields();
+                app.storage.saveToLocalStorage();
+                app.ui.updateProgress();
+                app.ui.updateCVPreview();
+                alert('Dados de demonstração carregados!');
+            }
+        };
+
+        // ==================== Initialization ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            app.storage.loadFromLocalStorage();
+            app.ui.updateProgress();
+            if (app.state.profile.education.length === 0) app.dynamic.addEducationEntry();
+            if (app.state.profile.experience.length === 0) app.dynamic.addExperienceEntry();
+            if (app.state.profile.languages.length === 0) app.dynamic.addLanguageEntry();
+            if (app.state.profile.certifications.length === 0) app.dynamic.addCertificationEntry();
+            if (app.state.profile.references.length === 0) app.dynamic.addReferenceEntry();
+            app.ui.updateCVPreview();
+
+            const sortable = document.getElementById('sections-sortable');
+            if (sortable) {
+                new Sortable(sortable, {
+                    animation: 150,
+                    handle: '.cursor-move',
+                    onEnd: function() {
+                        const items = document.querySelectorAll('.section-item');
+                        const newOrder = Array.from(items).map(item => item.dataset.section);
+                        app.state.sectionOrder = newOrder;
+                    }
+                });
+            }
+
+            app.payment.isPaid = sessionStorage.getItem('cvPaid') === 'true';
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
